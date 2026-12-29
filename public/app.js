@@ -47,6 +47,7 @@
 
   // Active UI transient state
   let currentView = 'briefs';
+  let selectedDateChip = 'ALL';
   let selectedSubjectChip = 'ALL';
   let selectedBriefId = null;
   let activeVaultTab = 'bookmarks';
@@ -214,8 +215,74 @@
   }
 
   // ==================== VIEW 1: FINAL BRIEFS ====================
+  function formatShortDate(isoDate) {
+    if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return isoDate || 'Unknown';
+    const [y, m, d] = isoDate.split('-').map(Number);
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const todayIso = new Date().toISOString().slice(0, 10);
+    const label = `${d} ${months[m - 1] || m}`;
+    return isoDate === todayIso ? `${label} (Today)` : label;
+  }
+
+  function renderDateRibbon() {
+    const ribbon = document.getElementById('brief-date-ribbon');
+    if (!ribbon) return;
+    const all = getAllBriefs();
+    const counts = {};
+    all.forEach((b) => {
+      const d = (b.editionDate || '2026-12-28').slice(0, 10);
+      counts[d] = (counts[d] || 0) + 1;
+    });
+    const dates = Object.keys(counts).sort((a, b) => b.localeCompare(a));
+    if (selectedDateChip !== 'ALL' && !dates.includes(selectedDateChip)) {
+      selectedDateChip = 'ALL';
+    }
+    ribbon.innerHTML = [
+      `<button type="button" class="date-chip ${selectedDateChip === 'ALL' ? 'active' : ''}" data-date-chip="ALL">
+        <span>All Dates</span><span class="chip-cnt">${all.length}</span>
+      </button>`,
+      ...dates.map((d) => `
+        <button type="button" class="date-chip ${selectedDateChip === d ? 'active' : ''}" data-date-chip="${escapeHtml(d)}">
+          <span>${escapeHtml(formatShortDate(d))}</span><span class="chip-cnt">${counts[d]}</span>
+        </button>`)
+    ].join('');
+
+    ribbon.querySelectorAll('[data-date-chip]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        selectedDateChip = btn.dataset.dateChip;
+        renderBriefsView();
+      });
+    });
+  }
+
+  function findRelatedArchiveBriefs(target) {
+    const stop = new Set(['india', 'indian', 'government', 'state', 'states', 'policy', 'national', 'mission', 'report', 'council', 'centre', 'board', 'rules', 'union', 'under', 'about', 'their', 'which', 'after', 'before', 'today', 'editorial', 'explained', 'press', 'release']);
+    const tokensOf = (b) => new Set(
+      `${b.title} ${(b.tags || []).join(' ')}`
+        .toLowerCase()
+        .replace(/[^a-z0-9\s]/g, ' ')
+        .split(/\s+/)
+        .filter((w) => w.length >= 4 && !stop.has(w))
+    );
+    const mine = tokensOf(target);
+    return getAllBriefs()
+      .filter((b) => b.id !== target.id)
+      .map((b) => {
+        let overlap = 0;
+        for (const t of tokensOf(b)) if (mine.has(t)) overlap++;
+        if (b.subject === target.subject) overlap += 1;
+        return { b, overlap };
+      })
+      .filter((x) => x.overlap >= 2)
+      .sort((a, b) => b.overlap - a.overlap || (b.b.editionDate || '').localeCompare(a.b.editionDate || ''))
+      .slice(0, 4)
+      .map((x) => x.b);
+  }
+
   function renderSubjectRibbon() {
-    const briefs = getAllBriefs();
+    const briefs = selectedDateChip === 'ALL'
+      ? getAllBriefs()
+      : getAllBriefs().filter((b) => (b.editionDate || '').slice(0, 10) === selectedDateChip);
     const counts = {};
     briefs.forEach((b) => {
       counts[b.subject] = (counts[b.subject] || 0) + 1;
@@ -249,6 +316,7 @@
     const st = document.getElementById('filter-status').value;
 
     return getAllBriefs().filter((b) => {
+      if (selectedDateChip !== 'ALL' && (b.editionDate || '').slice(0, 10) !== selectedDateChip) return false;
       if (selectedSubjectChip !== 'ALL' && b.subject !== selectedSubjectChip) return false;
       if (src !== 'ALL' && !(b.sources || []).some((s) => s.toLowerCase().includes(src.toLowerCase()))) return false;
       if (pri !== 'ALL' && b.priority !== pri) return false;
@@ -266,6 +334,7 @@
 
   function renderBriefsView() {
     updateHeaderBadges();
+    renderDateRibbon();
     renderSubjectRibbon();
     const list = getFilteredBriefs();
     const container = document.getElementById('briefs-list');
@@ -275,6 +344,7 @@
       const clr = document.getElementById('btn-clear-filters');
       if (clr) {
         clr.onclick = () => {
+          selectedDateChip = 'ALL';
           selectedSubjectChip = 'ALL';
           document.getElementById('brief-search').value = '';
           ['filter-source', 'filter-priority', 'filter-status'].forEach((id) => {
@@ -348,6 +418,8 @@
     const relatedMcqs = getAllMockQuestions().filter((q) => q.articleId === b.id);
     const url = safeUrl(b.primaryUrl);
     const staticExp = window.getStaticExplainerForBrief ? window.getStaticExplainerForBrief(b) : null;
+    const enrich = window.getBriefEnrichment ? window.getBriefEnrichment(b) : null;
+    const relatedThread = findRelatedArchiveBriefs(b);
 
     reader.innerHTML = `
       <div class="reader-top-actions">
@@ -370,9 +442,20 @@
       <p class="reader-why"><strong>Why in News:</strong> ${escapeHtml(b.whyInNews)}</p>
 
       <div class="reader-section">
-        <h3>Executive Synthesis</h3>
+        <h3>Executive Synthesis &amp; Deep Breakdown</h3>
         <p>${escapeHtml(b.summary)}</p>
+        ${(enrich && enrich.deepExplanation && enrich.deepExplanation.length)
+          ? enrich.deepExplanation.map((para) => `<p>${escapeHtml(para)}</p>`).join('')
+          : ''}
       </div>
+
+      ${(enrich && enrich.yearTimeline && enrich.yearTimeline.length) ? `
+      <div class="reader-section">
+        <h3>📅 Recurring in News — Timeline &amp; Context</h3>
+        <div class="timeline-strip">
+          ${enrich.yearTimeline.map((t) => `<div class="tl-item"><span class="tl-period">${escapeHtml(t.period)}</span>${escapeHtml(t.event)}</div>`).join('')}
+        </div>
+      </div>` : ''}
 
       ${(b.sourceBreakdown && b.sourceBreakdown.length) ? `
       <div class="reader-section">
@@ -406,10 +489,27 @@
       </div>
 
       <div class="reader-section prelims-box">
-        <h3>⚡ Prelims Pointers &amp; Exam Traps</h3>
+        <h3>⚡ Prelims Pointers &amp; Trap Alert</h3>
         <ul class="reader-list">
           ${(b.prelimsPointers || []).map((item) => `<li>${escapeHtml(item)}</li>`).join('')}
         </ul>
+        ${(enrich && enrich.prelimsTraps && enrich.prelimsTraps.length) ? `
+        <table class="trap-table" aria-label="Prelims Trap vs Reality">
+          <thead>
+            <tr>
+              <th class="col-trap">⚠ Common Prelims Trap</th>
+              <th class="col-fact">✓ Actual Fact / Reality</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${enrich.prelimsTraps.map((tr) => `
+              <tr>
+                <td class="col-trap">${escapeHtml(tr.trap)}</td>
+                <td class="col-fact">${escapeHtml(tr.reality)}</td>
+              </tr>`).join('')}
+          </tbody>
+        </table>` : ''}
+        ${(enrich && enrich.mnemonic) ? `<div class="mnemonic-bar"><strong>🧠 Quick Recall Hook:</strong> ${escapeHtml(enrich.mnemonic)}</div>` : ''}
       </div>
 
       ${b.mainsAngle ? `
@@ -461,6 +561,18 @@
           </div>
         </div>
       </details>` : ''}
+
+      ${relatedThread.length ? `
+      <div class="thread-box">
+        <h4>🧵 Recurring Topic Thread — Also in Your Archive</h4>
+        <div class="thread-list">
+          ${relatedThread.map((rb) => `
+            <button type="button" class="thread-link" data-open-thread="${escapeHtml(rb.id)}">
+              <span>${escapeHtml(rb.title)}</span>
+              <span class="mono-meta">${escapeHtml(formatShortDate((rb.editionDate || '').slice(0, 10)))} →</span>
+            </button>`).join('')}
+        </div>
+      </div>` : ''}
 
       <div class="related-mcq-strip">
         <span><strong>Practice Next:</strong> Explore related questions for <strong>${escapeHtml(b.subject)}</strong></span>
@@ -518,6 +630,16 @@
       relBtn.onclick = () => startCustomMock(relatedMcqs, `Topic Drill: ${b.title.slice(0, 40)}`, `${relatedMcqs.length} Linked CA MCQs`, 'briefs');
     }
 
+    reader.querySelectorAll('[data-open-thread]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        selectedDateChip = 'ALL';
+        selectedSubjectChip = 'ALL';
+        selectedBriefId = btn.dataset.openThread;
+        renderBriefsView();
+        reader.scrollTop = 0;
+      });
+    });
+
     const noteArea = document.getElementById('reader-personal-note');
     let noteTimer = null;
     noteArea.addEventListener('input', () => {
@@ -536,21 +658,26 @@
 
   function briefToMarkdown(b) {
     const ex = window.getStaticExplainerForBrief ? window.getStaticExplainerForBrief(b) : null;
+    const en = window.getBriefEnrichment ? window.getBriefEnrichment(b) : null;
     return [
       `# ${b.title}`,
-      `**Subject:** ${b.subject} | **Priority:** ${b.priority} | **Relevance:** ${b.score}/100`,
+      `**Date:** ${b.editionDate || ''} | **Subject:** ${b.subject} | **Priority:** ${b.priority} | **Relevance:** ${b.score}/100`,
       `**Sources:** ${(b.sources || []).join(', ')}`,
       '',
       `> **Why in News:** ${b.whyInNews}`,
       '',
-      `## Executive Synthesis`,
+      `## Executive Synthesis & Deep Explanation`,
       b.summary,
+      ...(en && en.deepExplanation ? en.deepExplanation : []),
       '',
+      en && en.yearTimeline ? `## Recurring News Timeline\n${en.yearTimeline.map((t) => `- **${t.period}:** ${t.event}`).join('\n')}\n` : '',
       `## Key Highlights`,
       ...(b.keyHighlights || []).map((x) => `- ${x}`),
       '',
-      `## Prelims Pointers`,
+      `## Prelims Pointers & Trap Alerts`,
       ...(b.prelimsPointers || []).map((x) => `- ${x}`),
+      en && en.prelimsTraps ? `\n### Trap vs Reality\n${en.prelimsTraps.map((t) => `- **Trap:** ${t.trap} → **Fact:** ${t.reality}`).join('\n')}` : '',
+      en && en.mnemonic ? `\n**Recall Hook:** ${en.mnemonic}` : '',
       '',
       b.mainsAngle ? `## Mains Practice Question\n${b.mainsAngle.practiceQuestion}\n\n**Structure:** ${b.mainsAngle.answerStructure}` : '',
       '',
@@ -700,11 +827,20 @@
       const data = await resp.json();
       state.feedStatuses = data.feedStatuses || [];
       if (data.ok && (data.items?.length || data.synthesizedBriefs?.length)) {
-        state.liveWire = data.items || [];
-        state.liveBriefs = data.synthesizedBriefs || [];
+        // Merge by ID so previous days' CA archives are NEVER wiped!
+        const wireMap = new Map((state.liveWire || []).map((w) => [w.id, w]));
+        (data.items || []).forEach((w) => wireMap.set(w.id, w));
+        state.liveWire = Array.from(wireMap.values()).sort((a, b) => (b.publishedAt || '').localeCompare(a.publishedAt || '')).slice(0, 250);
+
+        const prevCount = (state.liveBriefs || []).length;
+        const briefMap = new Map((state.liveBriefs || []).map((b) => [b.id, b]));
+        (data.synthesizedBriefs || []).forEach((b) => briefMap.set(b.id, b));
+        state.liveBriefs = Array.from(briefMap.values()).sort((a, b) => (b.editionDate || '').localeCompare(a.editionDate || '') || b.score - a.score).slice(0, 160);
+        const added = Math.max(0, state.liveBriefs.length - prevCount);
+
         state.lastSyncAt = data.fetchedAt || new Date().toISOString();
         saveState();
-        toast(`Synced ${data.filteredCount} UPSC articles & ${data.synthesizedBriefs.length} synthesized briefs!`);
+        toast(`Synced live feeds: +${added} new brief(s) archived (previous days kept ✓)!`, 3600);
       } else {
         saveState();
         toast('Live RSS unreachable offline — showing Curated Reference Edition.', 4000);
