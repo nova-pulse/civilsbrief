@@ -2,6 +2,44 @@
 // Attached dynamically to curated briefs (with smart subject fallbacks for live RSS articles).
 
 window.CIVILS_BRIEF_ENRICHMENTS = {
+  'ca-19': {
+    whatsGoingOn: 'Jammu & Kashmir is experiencing more frequent, intense, and erratic extreme weather — sudden cloudbursts, unseasonal heavy rain/snow, severe winter dry spells followed by abrupt downpours, flash floods in river valleys, and highway-crippling landslides. Instead of isolated events, each shock now cascades across roads, power lines, hospitals, apple orchards, and tourism simultaneously.',
+    whyHappening: [
+      'Accelerated Himalayan Warming: Higher-altitude mountain belts are warming faster than the global average, accelerating glacier melt, shifting snow to rain, and destabilising permafrost slopes.',
+      'Erratic Western Disturbances: Changing jet-stream patterns trigger stronger, off-season Western Disturbances colliding with warm Arabian Sea/monsoon moisture — generating intense cloudbursts.',
+      'Anthropogenic Terrain Stress: Aggressive slope-cutting for highway widening, unscientific hill construction, and deforestation loosen fragile young fold rock strata.',
+      'Loss of Natural Sponges: Encroachment and siltation inside Srinagar’s wetlands (Wular, Dal, Hokersar) and Jhelum floodplains strip away natural flood-absorption capacity.'
+    ],
+    challenges: [
+      'Monitoring Blind Spots: Rugged topography creates radar shadows; dense Automatic Weather Stations (AWS) and Glacial Lake Outburst Flood (GLOF) sensors remain inadequate in upper catchments.',
+      'Single-Corridor Fragility: Heavy dependence on NH-44 (Jammu–Srinagar) means a single Ramban landslide paralyses food, fuel, medicine, and fruit-truck movement across the Valley.',
+      'Development vs Ecology Conflict: Expanding hotels, pilgrimage/tourist footfall, and river-valley hydropower often outpace carrying-capacity assessments and building-code enforcement.',
+      'Institutional Fragmentation: Coordination delays across IMD (forecasts), CWC (river levels), BRO (highways), NDMA/SDMA (relief), and municipal bodies hinder last-mile evacuation.'
+    ],
+    govtShouldDo: [
+      'Deploy Hyper-Local Early Warning: Add X-band Doppler radars, high-altitude AWS grids, SMS/cell-broadcast alerts, and real-time GLOF sensors on vulnerable proglacial lakes.',
+      'Mandate Slope & Carrying-Capacity Audits: Make rigorous geotechnical, hydrological, and cumulative environmental audits compulsory before clearing hill roads, tunnels, and resorts.',
+      'Restore Wetlands & Drainage: Reclaim and de-silt Jhelum flood-spill channels, enforce zero-construction buffers around Wular/Dal/Hokersar, and upgrade Srinagar stormwater drainage.',
+      'Climate-Proof Economy & Lifelines: Promote hail-nets, micro-irrigation, and parametric insurance for apple/saffron growers; decentralise solar battery backup for hospitals and telecom towers.',
+      'Empower Local Response: Expand trained village volunteers (Aapda Mitra), stock prepositioned winter rations/medicines in cut-off districts, and integrate multi-hazard zoning into UT Master Plans.'
+    ],
+    deepExplanation: [
+      'Understanding "Cascading Risks": A conventional disaster hits one sector (e.g., flood damages houses). A cascading disaster amplifies through tightly coupled systems — landslide blocks highway → fuel runs out → diesel generators stop → hospital/telecom fails → rescue coordination breaks down → orchard harvest rots → rural debt spikes.'
+    ],
+    yearTimeline: [
+      { period: 'Sep 2014', event: 'Historic Kashmir floods submerge Srinagar after intense rain on saturated Jhelum basin — exposing encroached flood channels.' },
+      { period: '2015', event: 'India adopts the Sendai Framework for Disaster Risk Reduction (2015–2030) emphasising prevention and early warning over post-disaster relief.' },
+      { period: '2023–25', event: 'Frequent cloudbursts, Ramban NH-44 landslides, erratic winter dry spells affecting Gulmarg snowfall & saffron yields, and NDMA GLOF risk mapping across Himalayan states.' },
+      { period: '2026', event: 'Renewed focus on integrated cascading-risk preparedness across Jammu & Kashmir’s infrastructure, drainage, wetlands, and early-warning architecture.' }
+    ],
+    prelimsTraps: [
+      { trap: 'Western Disturbances originate over the Bay of Bengal during summer.', reality: 'They are extratropical storms originating over the Mediterranean Sea, arriving in NW India in winter via the Subtropical Westerly Jet Stream.' },
+      { trap: 'Disaster Management Act, 2005 gives NDMA Chairpersonship to the Union Home Minister.', reality: 'The Prime Minister is ex-officio Chairperson of NDMA (Union Home Minister heads the National Executive Committee / NEC framework).' },
+      { trap: 'Jhelum River originates in Nepal and flows westward into Pakistan.', reality: 'Jhelum originates at Verinag Spring (Anantnag, J&K) and passes through Wular Lake before flowing into Pakistan.' },
+      { trap: 'Wular Lake is a saltwater lagoon on the Gujarat coast.', reality: 'Wular Lake (Bandipora, J&K) is one of Asia’s largest freshwater lakes (tectonic origin) and a Ramsar site.' }
+    ],
+    mnemonic: 'J&K Preparedness 4-R: Radar (Early Warning) · Restore (Wetlands/Jhelum) · Regulate (Carrying Capacity) · Resilient (Orchards & Lifelines).'
+  },
   'ca-01': {
     deepExplanation: [
       'Why this matters beyond headlines: Digital India now runs on population-scale Digital Public Infrastructure (DPI) — Aadhaar, UPI, DigiLocker, CoWIN, and Account Aggregators. Without a strong privacy statute, citizen trust and global data-trade agreements (EU, UK) face legal friction.',
@@ -324,40 +362,5 @@ window.getBriefEnrichment = function (brief) {
   if (window.CIVILS_BRIEF_ENRICHMENTS[brief.id]) {
     return window.CIVILS_BRIEF_ENRICHMENTS[brief.id];
   }
-  const subj = (window.CIVILS_SUBJECT_NORMALIZE && window.CIVILS_SUBJECT_NORMALIZE[brief.subject]) || brief.subject || 'Polity';
-  const genericTraps = {
-    'Polity': [
-      { trap: 'Assuming a newly mentioned Commission/Board is Constitutional.', reality: 'Always verify if it has a specific Article (Constitutional) vs Act of Parliament (Statutory) vs Cabinet Resolution (Executive).' },
-      { trap: 'Confusing simple majority vs special majority / Art. 368 state ratification.', reality: 'Federal changes (7th Schedule, SC, President election, Art. 368) require half of State Legislatures to ratify.' }
-    ],
-    'Economy': [
-      { trap: 'Confusing Fiscal Policy (Union Budget/taxes/subsidies) with Monetary Policy (RBI Repo/SDF/CRR).', reality: 'Parliament/Finance Ministry handles fiscal levers; RBI MPC handles monetary policy.' },
-      { trap: 'Treating WPI as covering services or CPI as excluding imports.', reality: 'WPI covers goods only (DPIIT); CPI-Combined covers goods + services (NSO/MoSPI).' }
-    ],
-    'Environment': [
-      { trap: 'Assuming every wildlife/climate scheme has backing under the Wildlife (Protection) Act, 1972.', reality: 'Check exact parent law: EPA 1986, Energy Conservation Act 2001/2022, FCA 1980, or BD Act 2002.' },
-      { trap: 'Accepting extreme qualifiers like "all", "only in India", or "UN-managed treaty".', reality: 'Verify IUCN status, exact state geography, and whether treaty is under UN or independent.' }
-    ],
-    'Art & Culture': [
-      { trap: 'Mixing Eighth Schedule languages with Classical Languages or UNESCO tags.', reality: 'Eighth Schedule (22, MHA) ≠ Classical Languages (11, Ministry of Culture; Pali & Prakrit excluded from 8th).' }
-    ],
-    'International Relations': [
-      { trap: 'Mixing member lists of SAARC, BIMSTEC, ASEAN, QUAD, and BRICS+.', reality: 'Verify exact member countries, secretariat city, and India’s leadership pillar.' }
-    ],
-    'Science & Tech': [
-      { trap: 'Taking "100% immune", "first country in world", or swapped tech definitions at face value.', reality: 'Double-check orbit type (LEO/GTO), agency (DST/DBT/ISRO/MeitY), and core physics/biology principle.' }
-    ]
-  };
-  return {
-    deepExplanation: [
-      brief.summary,
-      'Exam-focused tip: This is a newly synced daily current update. Focus on the underlying policy mechanism, constitutional/legal authority, nodal ministry, and UPSC-style elimination traps listed below — then open the Static Background drawer to reinforce core textbook fundamentals.'
-    ],
-    yearTimeline: [
-      { period: brief.editionDate || 'Today', event: `Active current affairs development under ${subj}: ${brief.title}` },
-      { period: 'Exam Link', event: `Check the Connected Topics strip below to revise earlier related developments under ${subj}.` }
-    ],
-    prelimsTraps: genericTraps[subj] || genericTraps['Polity'],
-    mnemonic: `Scan for 3 classic UPSC anchors in every ${subj} headline: Legal/Constitutional backing · Nodal Ministry/Body · Exact Geography/Numbers.`
-  };
+  return null;
 };

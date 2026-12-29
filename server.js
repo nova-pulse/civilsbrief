@@ -9,6 +9,7 @@ const healthHandler = require('./api/health');
 const feedsHandler = require('./api/feeds');
 const discoverHandler = require('./api/discover');
 const synthesizeHandler = require('./api/synthesize');
+const aiExplainHandler = require('./api/ai-explain');
 
 const PORT = Number(process.env.PORT) || 3000;
 const PUBLIC_DIR = path.join(__dirname, 'public');
@@ -64,6 +65,7 @@ const server = http.createServer((req, res) => {
   if (pathname === '/api/feeds') return feedsHandler(req, res);
   if (pathname === '/api/discover') return discoverHandler(req, res);
   if (pathname === '/api/synthesize') return synthesizeHandler(req, res);
+  if (pathname === '/api/ai-explain') return aiExplainHandler(req, res);
 
   serveStatic(res, pathname);
 });

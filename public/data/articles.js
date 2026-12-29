@@ -1,5 +1,51 @@
 window.CIVILS_SEED_ARTICLES = [
   {
+    id: 'ca-19',
+    title: 'Taken by Storm: Jammu & Kashmir and Cascading Climate Risks',
+    editionDate: '2026-12-29',
+    gsPaper: 'GS-III',
+    subject: 'Environment',
+    priority: 'Must Read',
+    score: 97,
+    readTime: '5 min',
+    isLive: false,
+    isEditorial: true,
+    sources: ['The Hindu'],
+    primaryUrl: 'https://www.thehindu.com/opinion/editorial/',
+    whyInNews: 'Extreme weather events, cloudbursts, shifting snow patterns, flash floods, and slope failures are triggering interconnected ("cascading") disasters across Jammu & Kashmir — exposing critical gaps in Himalayan disaster preparedness.',
+    summary: 'In Jammu & Kashmir, climate hazards rarely occur in isolation. An intense Western Disturbance or cloudburst triggers a chain reaction across fragile Himalayan terrain: glacial melt & slope failure → highway blockages (NH-44) & bridge damage → power/telecom outages → apple horticulture losses, disrupted tourism, and delayed emergency relief.',
+    background: 'The Jammu & Kashmir region sits on geologically young, tectonically active fold mountains (the Western Himalayas) drained by the Jhelum, Chenab, and Tawi river basins. Because the Himalayas are warming faster than the global average, snowline shifts, erratic winter precipitation, and accelerated glacier retreat turn routine seasonal storms into multi-sector emergencies.',
+    keyHighlights: [
+      'Cascading Risk Chain: One extreme rain/snow event causes flash floods + landslides → snaps NH-44 lifeline → halts medicine, fuel, and apple-harvest supply chains → disrupts livelihoods and emergency healthcare simultaneously.',
+      'Urban & Floodplain Vulnerability: Shrinking wetlands (Wular, Dal, Hokersar, Anchar) and encroached Jhelum flood-spill channels drastically reduce Srinagar’s natural capacity to absorb sudden water surges.',
+      'Economic Shock: J&K’s economy relies heavily on climate-sensitive sectors — horticulture (apples, saffron), winter tourism (Gulmarg), and fragile mountain hydropower.',
+      'Institutional Gap: Early-warning density (high-altitude Automatic Weather Stations and Doppler Weather Radars) and municipal drainage maintenance lag behind rapidly intensifying extreme events.'
+    ],
+    prelimsPointers: [
+      'Cascading Disaster = when one primary hazard (cloudburst/earthquake) triggers sequential secondary failures across interconnected infrastructure (power, roads, water, comms, healthcare).',
+      'Western Disturbances are extratropical cyclonic storms originating over the Mediterranean Sea, brought to NW India by the Subtropical Westerly Jet Stream — vital for winter snowfall & Rabi crops.',
+      'Jhelum River originates at Verinag Spring and passes through Wular Lake (a Ramsar & Montreux-adjacent major freshwater lake of India).',
+      'National Disaster Management Authority (NDMA) is a statutory body under the Disaster Management Act, 2005, chaired ex-officio by the Prime Minister.'
+    ],
+    sourceBreakdown: [],
+    mainsAngle: {
+      dimensions: [
+        'Why it is happening: Accelerated Himalayan warming + erratic Western Disturbances + unplanned hill-slope cutting/hydropower + shrinking wetlands & floodplain encroachment.',
+        'Key challenges: Sparse high-altitude radar/weather monitoring, weak building-code enforcement, reliance on single-corridor lifelines (NH-44), and data silos between IMD, CWC, NDMA & UT agencies.'
+      ],
+      wayForward: [
+        'Build dense early-warning networks: expand Doppler Weather Radars, Automated Weather Stations (AWS), and real-time GLOF/landslide sensors across Chenab & Jhelum basins.',
+        'Enforce carrying-capacity & slope-stability audits BEFORE clearing new mountain highways, tunnels, hotels, and hydropower sites.',
+        'Restore natural flood buffers: de-silt Jhelum flood-spill channels, strictly protect Wular/Dal/Hokersar wetlands, and clear floodplain encroachments.',
+        'Climate-proof livelihoods & lifelines: resilient slope-stabilisation (bio-engineering), weather-indexed horticulture insurance (especially apples/saffron), decentralised micro-grids for hospitals, and trained village-level Aapda Mitra responders.'
+      ],
+      practiceQuestion: '“In the fragile Himalayas, climate risks are no longer isolated weather events but cascading multi-sector crises.” Explain why Jammu & Kashmir faces heightened cascading risks and outline concrete measures the government should adopt. (250 words / 15 marks)',
+      answerStructure: 'Intro: Define cascading risks + J&K Himalayan context. Body 1: What is happening & Why (Western Disturbances, warming, wetlands, slope cutting). Body 2: Core Challenges (data gaps, NH-44 lifeline risk, urban flooding, livelihoods). Body 3: What Govt Should Do (early warning, wetland restoration, carrying-capacity audits, Aapda Mitra). Conclusion: Risk-informed development aligned with Sendai Framework.'
+    },
+    staticLink: 'Himalayan Physiography, Western Disturbances, Jhelum/Chenab Drainage & Disaster Management Act, 2005',
+    tags: ['Environment', 'Editorial', 'Jammu & Kashmir', 'Climate Change', 'Disaster Management']
+  },
+  {
     id: 'ca-01',
     title: 'Digital Personal Data Protection (DPDP) Act & Rule Implementation Framework',
     editionDate: '2026-12-28',

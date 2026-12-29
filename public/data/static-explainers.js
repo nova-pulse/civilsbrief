@@ -39,6 +39,20 @@ window.CIVILS_SUBJECT_META = {
 };
 
 window.CIVILS_STATIC_EXPLAINERS = {
+  'ca-19': {
+    topicTitle: 'Western Disturbances, Himalayan Fragility & Disaster Management Act, 2005',
+    subject: 'Environment',
+    summary: 'Jammu & Kashmir lies in the young fold Western Himalayas — formed by ongoing Indian–Eurasian plate collision — making slopes inherently steep, fractured, and prone to landslides, flash floods, and earthquakes. Weather extremes driven by Western Disturbances interact directly with these fragile slopes.',
+    keyPoints: [
+      'Western Disturbances (WDs): Extratropical low-pressure storms originating over the Mediterranean/Caspian region, steered eastward into NW India by the Subtropical Westerly Jet Stream. Essential for winter snowpack (feeding Himalayan rivers) and Rabi wheat.',
+      'Cloudburst Definition (IMD): Extreme localised precipitation exceeding 100 mm per hour over a small area (~20–30 sq km), commonly triggered by orographic lifting of warm moist air up steep mountain valleys.',
+      'Jhelum Basin & Wetlands: Jhelum rises at Verinag Spring (Anantnag), flows through Srinagar and Wular Lake (Ramsar site, tectonic origin), creating a gentle valley gradient susceptible to prolonged waterlogging when flood-spill channels clog.',
+      'Disaster Management Act, 2005: Establishes three-tier statutory architecture — NDMA (chaired by Prime Minister), SDMA (chaired by Chief Minister / LG in UTs), and DDMA (chaired by District Collector/DM). Also created NDRF (under MHA) and NIDM.',
+      'Sendai Framework (2015–2030): Global UN DRR blueprint shifting focus from post-disaster response to 4 priorities — understanding disaster risk, strengthening governance, investing in resilience, and "Build Back Better".'
+    ],
+    referenceBooks: 'NCERT Class XI India: Physical Environment (Physiography & Climate); NDMA Guidelines on Landslides & Urban Floods',
+    examTip: 'Prelims favourite: Distinguish tropical cyclones (easterly flow, warm ocean, have an eye) vs Western Disturbances (extratropical, westerly jet stream, Mediterranean origin, NO eye).'
+  },
   'ca-01': {
     topicTitle: 'Article 21, Right to Privacy & Statutory Regulation',
     subject: 'Polity',

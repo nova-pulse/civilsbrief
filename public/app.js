@@ -318,6 +318,7 @@
       if (selectedDateChip !== 'ALL' && (b.editionDate || '').slice(0, 10) !== selectedDateChip) return false;
       if (selectedSubjectChip !== 'ALL' && b.subject !== selectedSubjectChip) return false;
       if (pri !== 'ALL' && b.priority !== pri) return false;
+      if (st === 'editorial' && !b.isEditorial) return false;
       if (st === 'unread' && state.doneIds.includes(b.id)) return false;
       if (st === 'done' && !state.doneIds.includes(b.id)) return false;
       if (st === 'bookmarked' && !state.bookmarks.includes(b.id)) return false;
@@ -370,6 +371,7 @@
             <div class="brief-card-top">
               <div class="tag-row">
                 ${subjectBadgeHtml(b.subject)}
+                ${b.isEditorial ? '<span class="tag tag-pattern">Editorial</span>' : ''}
                 <span class="tag ${priClass}">${escapeHtml(b.priority)}</span>
                 ${b.isLive ? '<span class="tag tag-live">Live</span>' : ''}
               </div>
@@ -415,17 +417,41 @@
     const userNote = state.notes[b.id] || '';
     const relatedMcqs = getAllMockQuestions().filter((q) => q.articleId === b.id);
     const url = safeUrl(b.primaryUrl);
-    const staticExp = window.getStaticExplainerForBrief ? window.getStaticExplainerForBrief(b) : null;
-    const enrich = window.getBriefEnrichment ? window.getBriefEnrichment(b) : null;
+    const staticExp = (b.aiAnalysis && b.aiAnalysis.staticTopic) ? {
+      topicTitle: b.aiAnalysis.staticTopic,
+      subject: b.subject,
+      summary: b.aiAnalysis.staticSummary || '',
+      keyPoints: b.aiAnalysis.staticKeyPoints || [],
+      referenceBooks: b.aiAnalysis.referenceBooks || 'Standard NCERT & Reference Books',
+      examTip: `Revise these static concepts alongside this ${b.subject} current update.`
+    } : (window.getStaticExplainerForBrief ? window.getStaticExplainerForBrief(b) : null);
+
+    const baseEnrich = window.getBriefEnrichment ? window.getBriefEnrichment(b) : null;
+    const enrich = b.aiAnalysis ? {
+      whatsGoingOn: b.aiAnalysis.whatsGoingOn,
+      whyHappening: b.aiAnalysis.whyHappening,
+      challenges: b.aiAnalysis.challenges,
+      govtShouldDo: b.aiAnalysis.govtShouldDo,
+      yearTimeline: b.aiAnalysis.yearTimeline,
+      prelimsTraps: b.aiAnalysis.prelimsTraps,
+      mnemonic: b.aiAnalysis.mnemonic
+    } : baseEnrich;
+
+    const isTeaserOnly = Boolean(
+      b.isLive &&
+      !enrich &&
+      (!b.summary || b.summary === b.whyInNews || b.isTeaserOnly)
+    );
     const relatedThread = findRelatedArchiveBriefs(b);
+    const cleanHighlights = (b.keyHighlights || []).filter((h) => !/^The Hindu:|^PIB:|^Indian Express:|^Down To Earth:/i.test(String(h).trim()));
 
     reader.innerHTML = `
       <div class="reader-top-actions">
         <div class="tag-row">
           ${subjectBadgeHtml(b.subject)}
+          ${b.isEditorial ? '<span class="tag tag-pattern">Editorial</span>' : ''}
           <span class="tag ${b.priority === 'Must Read' ? 'tag-must' : 'tag-imp'}">${escapeHtml(b.priority)}</span>
-          ${b.isLive ? '<span class="tag tag-live">Daily Update</span>' : '<span class="tag">Core Note</span>'}
-          ${m.gsHint ? `<span class="mono-meta" title="Syllabus paper hint">(${escapeHtml(m.gsHint)})</span>` : ''}
+          ${b.aiAnalysis ? '<span class="tag tag-live">AI Deep Analysis</span>' : (b.isLive ? '<span class="tag">Daily Update</span>' : '<span class="tag">Core Note</span>')}
         </div>
         <div class="header-actions">
           <button class="btn btn-sm ${isDone ? 'btn-primary' : 'btn-secondary'}" id="btn-rd-done">${isDone ? '✓ Completed' : 'Mark Done'}</button>
@@ -435,15 +461,53 @@
         </div>
       </div>
 
-      <div class="mono-meta">Edition: ${escapeHtml(formatShortDate((b.editionDate || '').slice(0, 10)))} · Exam Relevance: <strong>${b.score}/100</strong> · ${escapeHtml(b.readTime || '3 min')} read</div>
+      <div class="mono-meta">Edition: ${escapeHtml(formatShortDate((b.editionDate || '').slice(0, 10)))} · Exam Relevance: <strong>${b.score}/100</strong> · ${escapeHtml(b.readTime || '3 min')} read ${url ? `· <a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">Open original article ↗</a>` : ''}</div>
       <h1 class="reader-title">${escapeHtml(b.title)}</h1>
 
+      <p class="reader-why"><strong>Why in News:</strong> ${escapeHtml(b.whyInNews)}</p>
+
+      ${isTeaserOnly ? `
+      <div class="upsc-why-box">
+        <div class="upsc-why-title">⚡ Full Text Needed for Deep Analysis (Zero Filler Guarantee)</div>
+        <p style="margin:0 0 10px;font-size:13px;color:var(--text-muted);">
+          Public RSS feeds only share a short headline/teaser — not full copyrighted editorial text. Instead of showing repetitive filler, generate a real structured UPSC breakdown (<em>What’s Happening · Why · Challenges · What Govt Should Do · Prelims Traps</em>) below:
+        </p>
+        <div class="header-actions">
+          <button class="btn btn-primary btn-sm" id="btn-ai-explain">✨ Generate Deep UPSC Analysis</button>
+          <button class="btn btn-secondary btn-sm" id="btn-paste-analyze">📋 Paste Article Text to Analyze</button>
+        </div>
+      </div>` : ''}
+
+      ${(enrich && enrich.whatsGoingOn) ? `
+      <div class="reader-section">
+        <h3>1. What Is Going On?</h3>
+        <p>${escapeHtml(enrich.whatsGoingOn)}</p>
+        ${(enrich.deepExplanation && enrich.deepExplanation.length) ? enrich.deepExplanation.map((para) => `<p>${escapeHtml(para)}</p>`).join('') : ''}
+      </div>
+
+      ${(enrich.whyHappening && enrich.whyHappening.length) ? `
+      <div class="reader-section">
+        <h3>2. Why Is It Happening?</h3>
+        <ul class="reader-list">${enrich.whyHappening.map((x) => `<li>${escapeHtml(x)}</li>`).join('')}</ul>
+      </div>` : ''}
+
+      ${(enrich.challenges && enrich.challenges.length) ? `
+      <div class="reader-section">
+        <h3>3. Key Challenges</h3>
+        <ul class="reader-list">${enrich.challenges.map((x) => `<li>${escapeHtml(x)}</li>`).join('')}</ul>
+      </div>` : ''}
+
+      ${(enrich.govtShouldDo && enrich.govtShouldDo.length) ? `
+      <div class="reader-section mains-box">
+        <h3>4. Way Forward — What Government Should Do</h3>
+        <ul class="reader-list">${enrich.govtShouldDo.map((x) => `<li>${escapeHtml(x)}</li>`).join('')}</ul>
+      </div>` : ''}` : (!isTeaserOnly ? `
       <div class="upsc-why-box">
         <div class="upsc-why-title">🎯 Why This Matters for UPSC (${escapeHtml(b.subject)})</div>
         <div class="upsc-stage-grid">
           <div class="upsc-stage-card prelims">
             <strong>Prelims Angle</strong>
-            ${escapeHtml((b.prelimsPointers && b.prelimsPointers[0]) ? b.prelimsPointers[0] : `Key concepts, constitutional/legal provisions, institutions, and elimination traps in ${b.subject}.`)}
+            ${escapeHtml((b.prelimsPointers && b.prelimsPointers[0]) ? b.prelimsPointers[0] : `Key concepts, legal provisions, institutions, and elimination traps in ${b.subject}.`)}
           </div>
           <div class="upsc-stage-card mains">
             <strong>Mains Angle</strong>
@@ -452,37 +516,32 @@
         </div>
       </div>
 
-      <p class="reader-why"><strong>Why in News:</strong> ${escapeHtml(b.whyInNews)}</p>
-
+      ${(b.summary && b.summary !== b.whyInNews) ? `
       <div class="reader-section">
         <h3>1. Core Concept &amp; Complete Explanation</h3>
         <p>${escapeHtml(b.summary)}</p>
-        ${(enrich && enrich.deepExplanation && enrich.deepExplanation.length)
-          ? enrich.deepExplanation.map((para) => `<p>${escapeHtml(para)}</p>`).join('')
-          : ''}
-      </div>
+        ${(enrich && enrich.deepExplanation && enrich.deepExplanation.length) ? enrich.deepExplanation.map((para) => `<p>${escapeHtml(para)}</p>`).join('') : ''}
+      </div>` : ''}
 
+      ${(b.background || cleanHighlights.length) ? `
       <div class="reader-section">
         <h3>2. Background &amp; Key Exam Takeaways</h3>
-        <p>${escapeHtml(b.background)}</p>
-        <ul class="reader-list">
-          ${(b.keyHighlights || []).map((item) => `<li>${escapeHtml(item)}</li>`).join('')}
-        </ul>
-      </div>
+        ${b.background ? `<p>${escapeHtml(b.background)}</p>` : ''}
+        ${cleanHighlights.length ? `<ul class="reader-list">${cleanHighlights.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}</ul>` : ''}
+      </div>` : ''}` : '')}
 
       ${(enrich && enrich.yearTimeline && enrich.yearTimeline.length) ? `
       <div class="reader-section">
-        <h3>3. Recurring in News — Timeline &amp; Context</h3>
+        <h3>📅 Recurring in News — Timeline &amp; Context</h3>
         <div class="timeline-strip">
           ${enrich.yearTimeline.map((t) => `<div class="tl-item"><span class="tl-period">${escapeHtml(t.period)}</span>${escapeHtml(t.event)}</div>`).join('')}
         </div>
       </div>` : ''}
 
+      ${((b.prelimsPointers && b.prelimsPointers.length) || (enrich && enrich.prelimsTraps && enrich.prelimsTraps.length)) ? `
       <div class="reader-section prelims-box">
-        <h3>4. Prelims Focus — High-Yield Facts &amp; Trap Alert</h3>
-        <ul class="reader-list">
-          ${(b.prelimsPointers || []).map((item) => `<li>${escapeHtml(item)}</li>`).join('')}
-        </ul>
+        <h3>⚡ Prelims Focus — Key Facts &amp; Trap Alert</h3>
+        ${(b.prelimsPointers && b.prelimsPointers.length) ? `<ul class="reader-list">${b.prelimsPointers.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}</ul>` : ''}
         ${(enrich && enrich.prelimsTraps && enrich.prelimsTraps.length) ? `
         <table class="trap-table" aria-label="Prelims Trap vs Reality">
           <thead>
@@ -500,26 +559,27 @@
           </tbody>
         </table>` : ''}
         ${(enrich && enrich.mnemonic) ? `<div class="mnemonic-bar"><strong>🧠 Quick Recall Hook:</strong> ${escapeHtml(enrich.mnemonic)}</div>` : ''}
-      </div>
+      </div>` : ''}
 
-      ${b.mainsAngle ? `
+      ${(b.mainsAngle || (b.aiAnalysis && b.aiAnalysis.mainsQuestion)) ? `
       <div class="reader-section mains-box">
-        <h3>5. Mains Perspective — Dimensions, Way Forward &amp; Practice Question</h3>
-        <ul class="reader-list">
-          ${(b.mainsAngle.dimensions || []).map((d) => `<li>${escapeHtml(d)}</li>`).join('')}
-        </ul>
-        ${(b.mainsAngle.wayForward && b.mainsAngle.wayForward.length) ? `
-          <div style="margin-top:10px;">
-            <strong style="font-size:12px;color:var(--emerald);">Way Forward:</strong>
-            <ul class="reader-list" style="margin-top:4px;">
-              ${b.mainsAngle.wayForward.map((w) => `<li>${escapeHtml(w)}</li>`).join('')}
-            </ul>
-          </div>` : ''}
+        <h3>✍ Mains Practice Question</h3>
+        ${!(enrich && enrich.whatsGoingOn) && b.mainsAngle ? `
+          <ul class="reader-list">
+            ${(b.mainsAngle.dimensions || []).map((d) => `<li>${escapeHtml(d)}</li>`).join('')}
+          </ul>
+          ${(b.mainsAngle.wayForward && b.mainsAngle.wayForward.length) ? `
+            <div style="margin-top:10px;">
+              <strong style="font-size:12px;color:var(--emerald);">Way Forward / What Govt Should Do:</strong>
+              <ul class="reader-list" style="margin-top:4px;">
+                ${b.mainsAngle.wayForward.map((w) => `<li>${escapeHtml(w)}</li>`).join('')}
+              </ul>
+            </div>` : ''}` : ''}
         <div class="practice-q">
-          <div><strong>Practice Question:</strong> ${escapeHtml(b.mainsAngle.practiceQuestion)}</div>
+          <div><strong>Question:</strong> ${escapeHtml((b.aiAnalysis && b.aiAnalysis.mainsQuestion) || b.mainsAngle.practiceQuestion)}</div>
           <details class="answer-details">
             <summary>Show Model Answer Structure</summary>
-            <p>${escapeHtml(b.mainsAngle.answerStructure)}</p>
+            <p>${escapeHtml((b.aiAnalysis && b.aiAnalysis.answerStructure) || b.mainsAngle.answerStructure)}</p>
           </details>
         </div>
       </div>` : ''}
@@ -531,7 +591,7 @@
           <div class="static-sum-left">
             <div class="static-sum-icon" aria-hidden="true">📚</div>
             <div>
-              <div class="static-sum-title">Static Linkage Explained — ${escapeHtml(staticExp.topicTitle)}</div>
+              <div class="static-sum-title">Static Background — ${escapeHtml(staticExp.topicTitle)}</div>
               <div class="static-sum-sub">Subject: ${escapeHtml(b.subject)} · Minimized by default. Click to read core static concepts &amp; book references.</div>
             </div>
           </div>
@@ -614,6 +674,51 @@
     };
 
     document.getElementById('btn-rd-print').onclick = () => window.print();
+
+    const aiBtn = document.getElementById('btn-ai-explain');
+    if (aiBtn) {
+      aiBtn.onclick = async () => {
+        aiBtn.disabled = true;
+        aiBtn.textContent = 'Analyzing...';
+        try {
+          const resp = await fetch('/api/ai-explain', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ title: b.title, context: b.whyInNews, subject: b.subject })
+          });
+          const data = await resp.json();
+          if (!data.ok) {
+            toast(data.error || 'AI key not configured — paste article text to analyze!', 5000);
+          } else {
+            const idx = state.liveBriefs.findIndex((x) => x.id === b.id);
+            if (idx >= 0) {
+              state.liveBriefs[idx].aiAnalysis = data.analysis;
+              state.liveBriefs[idx].isTeaserOnly = false;
+            } else {
+              state.customBriefs.unshift({ ...b, aiAnalysis: data.analysis, isTeaserOnly: false });
+            }
+            saveState();
+            toast('Deep UPSC analysis generated! ✓');
+            renderBriefReader(b.id);
+          }
+        } catch {
+          toast('Could not reach AI endpoint right now.');
+        } finally {
+          aiBtn.disabled = false;
+          aiBtn.textContent = '✨ Generate Deep UPSC Analysis';
+        }
+      };
+    }
+
+    const pasteBtn = document.getElementById('btn-paste-analyze');
+    if (pasteBtn) {
+      pasteBtn.onclick = () => {
+        document.getElementById('az-title').value = b.title;
+        document.getElementById('az-url').value = b.primaryUrl || '';
+        document.getElementById('az-content').value = '';
+        document.getElementById('analyzer-modal').classList.remove('hidden');
+      };
+    }
 
     const relBtn = document.getElementById('btn-practice-related');
     if (relBtn) {
