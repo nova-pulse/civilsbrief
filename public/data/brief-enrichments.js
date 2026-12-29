@@ -12,7 +12,7 @@ window.CIVILS_BRIEF_ENRICHMENTS = {
       { period: '2017', event: '9-judge SC bench in K.S. Puttaswamy v. Union of India affirms Privacy as intrinsic to Article 21.' },
       { period: '2018–22', event: 'Justice B.N. Srikrishna Committee report → 2019 Bill withdrawn → revised draft opens for public consultation.' },
       { period: 'Aug 2023', event: 'Parliament enacts the Digital Personal Data Protection (DPDP) Act, 2023 (President’s assent).' },
-      { period: '2025–26', event: 'Draft/final DPDP Rules operationalise Consent Managers, breach notice windows, children’s data consent, and DPBI digital office — repeatedly in The Hindu & PIB news.' }
+      { period: '2025–26', event: 'Operational rules for Consent Managers, breach notice windows, children’s data consent, and DPBI digital office keep privacy law in regular exam focus.' }
     ],
     prelimsTraps: [
       { trap: 'DPDP Act regulates both personal and non-personal anonymised data.', reality: 'Applies ONLY to digital personal data (not non-personal data or offline records unless digitised).' },
@@ -351,11 +351,11 @@ window.getBriefEnrichment = function (brief) {
   return {
     deepExplanation: [
       brief.summary,
-      'Note: This article was fetched live from an RSS feed (which only provides a short summary). Open the original source link above for full reporting, check the matching topic thread below for earlier deep briefs, and review the Subject-level Prelims Traps + Static Linkage drawer.'
+      'Exam-focused tip: This is a newly synced daily current update. Focus on the underlying policy mechanism, constitutional/legal authority, nodal ministry, and UPSC-style elimination traps listed below — then open the Static Background drawer to reinforce core textbook fundamentals.'
     ],
     yearTimeline: [
-      { period: brief.editionDate || 'Today', event: `Reported by ${(brief.sources || ['News']).join(', ')}: ${brief.title}` },
-      { period: 'Revision Tip', event: `Check the "Recurring Topic Thread" strip below to connect this news with earlier archived briefs under ${subj}.` }
+      { period: brief.editionDate || 'Today', event: `Active current affairs development under ${subj}: ${brief.title}` },
+      { period: 'Exam Link', event: `Check the Connected Topics strip below to revise earlier related developments under ${subj}.` }
     ],
     prelimsTraps: genericTraps[subj] || genericTraps['Polity'],
     mnemonic: `Scan for 3 classic UPSC anchors in every ${subj} headline: Legal/Constitutional backing · Nodal Ministry/Body · Exact Geography/Numbers.`

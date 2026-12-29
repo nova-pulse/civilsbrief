@@ -839,6 +839,50 @@ code {
 .personal-note-box { margin-top: 18px; border-top: 1px solid var(--border); padding-top: 16px; }
 .textarea-field { width: 100%; resize: vertical; line-height: 1.5; }
 
+/* UPSC IMPORTANCE SPOTLIGHT BOX */
+.upsc-why-box {
+  margin: 14px 0 18px;
+  background: linear-gradient(135deg, var(--primary-soft) 0%, color-mix(in srgb, var(--accent-soft) 45%, var(--bg-elevated)) 100%);
+  border: 1px solid color-mix(in srgb, var(--primary) 26%, transparent);
+  border-left: 4px solid var(--primary);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+}
+.upsc-why-title {
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--primary);
+  margin: 0 0 8px;
+}
+.upsc-stage-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.upsc-stage-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 9px 12px;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+.upsc-stage-card strong {
+  display: block;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 3px;
+}
+.upsc-stage-card.prelims strong { color: var(--amber); }
+.upsc-stage-card.mains strong { color: var(--plum); }
+@media (max-width: 680px) {
+  .upsc-stage-grid { grid-template-columns: 1fr; }
+}
+
 /* SECTION HEADERS */
 .section-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
 .section-title { font-family: var(--font-serif); font-size: 28px; margin: 0 0 4px; display: flex; align-items: center; flex-wrap: wrap; gap: 10px; letter-spacing: -0.015em; }

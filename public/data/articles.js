@@ -12,7 +12,7 @@ window.CIVILS_SEED_ARTICLES = [
     sources: ['The Hindu', 'PIB', 'Indian Express', 'PRS India'],
     primaryUrl: 'https://www.meity.gov.in/',
     whyInNews: 'Operationalisation of consent managers, Data Protection Board of India (DPBI) architecture, and cross-border data transfer rules continue to anchor India’s digital governance debate.',
-    summary: 'Synthesized from PIB releases, The Hindu editorials, and Indian Express Explained analyses: India’s DPDP regime establishes a consent-centric legal framework for processing digital personal data while balancing citizen privacy under Article 21 with state sovereignty and innovation needs.',
+    summary: 'India’s DPDP regime establishes a consent-centric legal framework for processing digital personal data while balancing citizen privacy under Article 21 with state sovereignty and innovation needs.',
     background: 'Following the Supreme Court’s landmark K.S. Puttaswamy v. Union of India (2017) judgment recognising the Right to Privacy as intrinsic to Article 21, India enacted the Digital Personal Data Protection Act, 2023. The Act applies to digital personal data processed within India or outside India if linked to offering goods or services to Data Principals inside India.',
     keyHighlights: [
       'Creates the Data Protection Board of India (DPBI) as an adjudicatory body empowered to inquire into breaches and impose penalties up to ₹250 crore per instance.',
@@ -108,7 +108,7 @@ window.CIVILS_SEED_ARTICLES = [
     sources: ['PIB', 'Down To Earth', 'The Hindu'],
     primaryUrl: 'https://mnre.gov.in/',
     whyInNews: 'Hard-to-abate sectors like steel, fertilisers, and refineries are pivoting toward India’s dual decarbonisation levers: National Green Hydrogen Mission incentives and the domestic Carbon Credit Trading Scheme.',
-    summary: 'Combining PIB official policy notes with Down To Earth field reporting: India is integrating supply-side clean-fuel incentives (SIGHT) with market-based emissions pricing (CCTS compliance & offset mechanisms) to meet its Panchamrit 2070 Net Zero roadmap while insulating exports against EU CBAM tariffs.',
+    summary: 'India is integrating supply-side clean-fuel incentives (SIGHT) with market-based emissions pricing (CCTS compliance & offset mechanisms) to meet its Panchamrit 2070 Net Zero roadmap while insulating exports against EU CBAM tariffs.',
     background: 'The Energy Conservation (Amendment) Act, 2022 empowered the Central Government to specify a Carbon Credit Trading Scheme (CCTS). Concurrently, the National Green Hydrogen Mission (2023) targets 5 MMT annual green hydrogen production capacity by 2030 alongside ~125 GW of associated renewable energy capacity.',
     keyHighlights: [
       'CCTS transitions India’s earlier Perform, Achieve and Trade (PAT) energy-efficiency mechanism into a broader Greenhouse Gas Emission Intensity (GEI) compliance market.',
@@ -249,7 +249,7 @@ window.CIVILS_SEED_ARTICLES = [
     sources: ['The Hindu', 'PIB', 'Indian Express'],
     primaryUrl: 'https://www.mea.gov.in/',
     whyInNews: 'With SAARC effectively stalled, India is investing deeper diplomatic capital in BIMSTEC as its primary institutional bridge linking South Asia and Southeast Asia across the Bay of Bengal.',
-    summary: 'Adopted BIMSTEC Charter entry into force gives the 7-member grouping formal legal personality and defined institutional mechanisms. Research notes from The Hindu and MEA briefings stress its synergy with India’s Act East, Neighbourhood First, and SAGAR/MAHASAGAR maritime visions.',
+    summary: 'Adopted BIMSTEC Charter entry into force gives the 7-member grouping formal legal personality and defined institutional mechanisms, aligning closely with India’s Act East, Neighbourhood First, and SAGAR/MAHASAGAR maritime visions.',
     background: 'Founded via the Bangkok Declaration (1997), BIMSTEC comprises 7 members: Bangladesh, Bhutan, India, Myanmar, Nepal, Sri Lanka, and Thailand. Its permanent Secretariat is located in Dhaka, Bangladesh.',
     keyHighlights: [
       'Entry into force of the BIMSTEC Charter establishes clear criteria for admitting new members and observers.',
@@ -342,7 +342,7 @@ window.CIVILS_SEED_ARTICLES = [
     sources: ['Down To Earth', 'PIB', 'The Hindu'],
     primaryUrl: 'https://moef.gov.in/',
     whyInNews: 'Even as India leads Asia in total Ramsar-designated Wetlands of International Importance, recurring urban floods underscore rapid encroachment and sewage inflow into unnotified urban lakes and floodplains.',
-    summary: 'Cross-referencing PIB conservation milestones with Down To Earth ecological audits shows a stark "designation vs protection" gap: India has crossed 85+ Ramsar sites (largest network in Asia), yet peri-urban wetlands face severe eutrophication, solid waste dumping, and linear-infrastructure fragmentation.',
+    summary: 'India shows a stark "designation vs protection" gap in wetland conservation: it has crossed 85+ Ramsar sites (largest network in Asia), yet peri-urban wetlands face severe eutrophication, solid waste dumping, and linear-infrastructure fragmentation.',
     background: 'The Ramsar Convention on Wetlands (adopted 1971, Iran; entered into force 1975) promotes "wise use" of wetlands. India joined in 1982. The Montreux Record is a register of Ramsar sites facing ecological change (India currently has Keoladeo National Park and Loktak Lake on it; Chilika was removed after restoration).',
     keyHighlights: [
       'Wetlands act as natural "kidneys of the landscape" (filtration), urban flood sponges, groundwater recharge zones, and high-density carbon sinks (blue carbon in mangroves/peatlands).',
@@ -480,7 +480,7 @@ window.CIVILS_SEED_ARTICLES = [
     sources: ['PIB', 'The Hindu', 'Down To Earth'],
     primaryUrl: 'https://agricoop.nic.in/',
     whyInNews: 'India imports over 55% of its edible oil requirements — creating a major foreign exchange drain and dietary inflation risk — prompting policy focus on NMEO-Oilseeds and pulses procurement.',
-    summary: 'PIB agricultural briefings emphasise scaling domestic oilseed output from ~39 MMT toward 69.7 MMT by 2030–31 through high-yielding seeds, cluster-based value chains, and assured procurement, while correcting the cereal-skewed Green Revolution cropping pattern.',
+    summary: 'India aims to scale domestic oilseed output from ~39 MMT toward 69.7 MMT by 2030–31 through high-yielding seeds, cluster-based value chains, and assured procurement, while correcting the cereal-skewed Green Revolution cropping pattern.',
     background: 'India is the world’s largest consumer and importer of edible oils (dominated by palm oil from Indonesia/Malaysia, soyabean from Brazil/Argentina, and sunflower from Ukraine/Russia). The 1986 Technology Mission on Oilseeds once achieved near self-sufficiency before liberalisation lowered tariffs.',
     keyHighlights: [
       'NMEO-Oilseeds focuses on primary oilseed crops: Rapeseed-Mustard, Groundnut, Soybean, Sunflower, and Sesamum (plus secondary sources like cottonseed, rice bran, tree-borne oils).',

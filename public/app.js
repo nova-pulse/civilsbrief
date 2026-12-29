@@ -311,14 +311,12 @@
 
   function getFilteredBriefs() {
     const q = (document.getElementById('brief-search').value || '').trim().toLowerCase();
-    const src = document.getElementById('filter-source').value;
     const pri = document.getElementById('filter-priority').value;
     const st = document.getElementById('filter-status').value;
 
     return getAllBriefs().filter((b) => {
       if (selectedDateChip !== 'ALL' && (b.editionDate || '').slice(0, 10) !== selectedDateChip) return false;
       if (selectedSubjectChip !== 'ALL' && b.subject !== selectedSubjectChip) return false;
-      if (src !== 'ALL' && !(b.sources || []).some((s) => s.toLowerCase().includes(src.toLowerCase()))) return false;
       if (pri !== 'ALL' && b.priority !== pri) return false;
       if (st === 'unread' && state.doneIds.includes(b.id)) return false;
       if (st === 'done' && !state.doneIds.includes(b.id)) return false;
@@ -347,7 +345,7 @@
           selectedDateChip = 'ALL';
           selectedSubjectChip = 'ALL';
           document.getElementById('brief-search').value = '';
-          ['filter-source', 'filter-priority', 'filter-status'].forEach((id) => {
+          ['filter-priority', 'filter-status'].forEach((id) => {
             document.getElementById(id).value = 'ALL';
           });
           renderBriefsView();
@@ -380,7 +378,7 @@
             <h2 class="brief-card-title">${escapeHtml(b.title)}</h2>
             <p class="brief-card-excerpt">${escapeHtml(b.whyInNews)}</p>
             <div class="brief-card-meta">
-              <span>${escapeHtml((b.sources || []).slice(0, 3).join(' · '))}</span>
+              <span>${escapeHtml(formatShortDate((b.editionDate || '').slice(0, 10)))}</span>
               <span>${isBm ? '🔖 ' : ''}${isDone ? '✓ Done' : escapeHtml(b.readTime || '3 min')}</span>
             </div>
           </div>`;
@@ -426,8 +424,8 @@
         <div class="tag-row">
           ${subjectBadgeHtml(b.subject)}
           <span class="tag ${b.priority === 'Must Read' ? 'tag-must' : 'tag-imp'}">${escapeHtml(b.priority)}</span>
-          ${b.isLive ? '<span class="tag tag-live">Live RSS Synthesized</span>' : '<span class="tag">Curated Reference</span>'}
-          ${m.gsHint ? `<span class="mono-meta" title="Optional Mains paper mapping">(${escapeHtml(m.gsHint)})</span>` : ''}
+          ${b.isLive ? '<span class="tag tag-live">Daily Update</span>' : '<span class="tag">Core Note</span>'}
+          ${m.gsHint ? `<span class="mono-meta" title="Syllabus paper hint">(${escapeHtml(m.gsHint)})</span>` : ''}
         </div>
         <div class="header-actions">
           <button class="btn btn-sm ${isDone ? 'btn-primary' : 'btn-secondary'}" id="btn-rd-done">${isDone ? '✓ Completed' : 'Mark Done'}</button>
@@ -437,59 +435,51 @@
         </div>
       </div>
 
-      <div class="mono-meta">Edition: ${escapeHtml(b.editionDate || 'Today')} · Relevance: <strong>${b.score}/100</strong> · ${escapeHtml(b.readTime || '3 min')} read ${url ? `· <a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">Official / Source Link ↗</a>` : ''}</div>
+      <div class="mono-meta">Edition: ${escapeHtml(formatShortDate((b.editionDate || '').slice(0, 10)))} · Exam Relevance: <strong>${b.score}/100</strong> · ${escapeHtml(b.readTime || '3 min')} read</div>
       <h1 class="reader-title">${escapeHtml(b.title)}</h1>
+
+      <div class="upsc-why-box">
+        <div class="upsc-why-title">🎯 Why This Matters for UPSC (${escapeHtml(b.subject)})</div>
+        <div class="upsc-stage-grid">
+          <div class="upsc-stage-card prelims">
+            <strong>Prelims Angle</strong>
+            ${escapeHtml((b.prelimsPointers && b.prelimsPointers[0]) ? b.prelimsPointers[0] : `Key concepts, constitutional/legal provisions, institutions, and elimination traps in ${b.subject}.`)}
+          </div>
+          <div class="upsc-stage-card mains">
+            <strong>Mains Angle</strong>
+            ${escapeHtml((b.mainsAngle && b.mainsAngle.dimensions && b.mainsAngle.dimensions[0]) ? b.mainsAngle.dimensions[0] : `Analytical dimensions, challenges, and balanced way forward under ${b.subject}.`)}
+          </div>
+        </div>
+      </div>
+
       <p class="reader-why"><strong>Why in News:</strong> ${escapeHtml(b.whyInNews)}</p>
 
       <div class="reader-section">
-        <h3>Executive Synthesis &amp; Deep Breakdown</h3>
+        <h3>1. Core Concept &amp; Complete Explanation</h3>
         <p>${escapeHtml(b.summary)}</p>
         ${(enrich && enrich.deepExplanation && enrich.deepExplanation.length)
           ? enrich.deepExplanation.map((para) => `<p>${escapeHtml(para)}</p>`).join('')
           : ''}
       </div>
 
-      ${(enrich && enrich.yearTimeline && enrich.yearTimeline.length) ? `
       <div class="reader-section">
-        <h3>📅 Recurring in News — Timeline &amp; Context</h3>
-        <div class="timeline-strip">
-          ${enrich.yearTimeline.map((t) => `<div class="tl-item"><span class="tl-period">${escapeHtml(t.period)}</span>${escapeHtml(t.event)}</div>`).join('')}
-        </div>
-      </div>` : ''}
-
-      ${(b.sourceBreakdown && b.sourceBreakdown.length) ? `
-      <div class="reader-section">
-        <h3>Multi-Source Research Breakdown</h3>
-        <div class="source-breakdown-grid">
-          ${b.sourceBreakdown.map((sb) => {
-            const sUrl = safeUrl(sb.url);
-            return `
-            <div class="src-note-card">
-              <div class="src-note-head">
-                <span>${escapeHtml(sb.source)}</span>
-                <span class="mono-meta">${escapeHtml(sb.category || '')}</span>
-              </div>
-              <p>${escapeHtml(sb.angle)}</p>
-              ${sUrl ? `<div style="margin-top:6px;font-size:11px;"><a href="${escapeHtml(sUrl)}" target="_blank" rel="noopener noreferrer">Open source ↗</a></div>` : ''}
-            </div>`;
-          }).join('')}
-        </div>
-      </div>` : ''}
-
-      <div class="reader-section">
-        <h3>Background &amp; Context</h3>
+        <h3>2. Background &amp; Key Exam Takeaways</h3>
         <p>${escapeHtml(b.background)}</p>
-      </div>
-
-      <div class="reader-section">
-        <h3>Key Highlights</h3>
         <ul class="reader-list">
           ${(b.keyHighlights || []).map((item) => `<li>${escapeHtml(item)}</li>`).join('')}
         </ul>
       </div>
 
+      ${(enrich && enrich.yearTimeline && enrich.yearTimeline.length) ? `
+      <div class="reader-section">
+        <h3>3. Recurring in News — Timeline &amp; Context</h3>
+        <div class="timeline-strip">
+          ${enrich.yearTimeline.map((t) => `<div class="tl-item"><span class="tl-period">${escapeHtml(t.period)}</span>${escapeHtml(t.event)}</div>`).join('')}
+        </div>
+      </div>` : ''}
+
       <div class="reader-section prelims-box">
-        <h3>⚡ Prelims Pointers &amp; Trap Alert</h3>
+        <h3>4. Prelims Focus — High-Yield Facts &amp; Trap Alert</h3>
         <ul class="reader-list">
           ${(b.prelimsPointers || []).map((item) => `<li>${escapeHtml(item)}</li>`).join('')}
         </ul>
@@ -514,7 +504,7 @@
 
       ${b.mainsAngle ? `
       <div class="reader-section mains-box">
-        <h3>✍ Mains Answer Writing Angle</h3>
+        <h3>5. Mains Perspective — Dimensions, Way Forward &amp; Practice Question</h3>
         <ul class="reader-list">
           ${(b.mainsAngle.dimensions || []).map((d) => `<li>${escapeHtml(d)}</li>`).join('')}
         </ul>
@@ -661,12 +651,15 @@
     const en = window.getBriefEnrichment ? window.getBriefEnrichment(b) : null;
     return [
       `# ${b.title}`,
-      `**Date:** ${b.editionDate || ''} | **Subject:** ${b.subject} | **Priority:** ${b.priority} | **Relevance:** ${b.score}/100`,
-      `**Sources:** ${(b.sources || []).join(', ')}`,
+      `**Date:** ${b.editionDate || ''} | **Subject:** ${b.subject} | **Priority:** ${b.priority} | **Exam Relevance:** ${b.score}/100`,
+      '',
+      `## Why Important for UPSC`,
+      `- **Prelims Angle:** ${(b.prelimsPointers && b.prelimsPointers[0]) || b.subject}`,
+      `- **Mains Angle:** ${(b.mainsAngle && b.mainsAngle.dimensions && b.mainsAngle.dimensions[0]) || b.subject}`,
       '',
       `> **Why in News:** ${b.whyInNews}`,
       '',
-      `## Executive Synthesis & Deep Explanation`,
+      `## Core Concept & Complete Explanation`,
       b.summary,
       ...(en && en.deepExplanation ? en.deepExplanation : []),
       '',
@@ -776,21 +769,18 @@
       sources: [w.source],
       primaryUrl: w.link || '',
       whyInNews: w.summary,
-      summary: `Promoted from Discovery Wire (${w.source}). ${w.summary}`,
-      background: `Categorised under ${normSubject(w.subject)}. Expand the Static Linkage drawer below to connect this current update to core static textbook chapters.`,
+      summary: w.summary,
+      background: `Important topic under ${normSubject(w.subject)}. Focus on legal/policy provisions, nodal bodies, and exam-relevant facts below.`,
       keyHighlights: [
-        `${w.source} (${w.category || 'News'}): ${w.title}`,
-        `UPSC Relevance Score: ${w.score}/100 (${normSubject(w.subject)}).`,
-        'Cross-verify exact dates, committee names, constitutional Articles, and outlays.'
+        w.title,
+        `Subject Focus: ${normSubject(w.subject)} (Exam Relevance Score: ${w.score}/100).`,
+        'Revise associated constitutional Articles, Acts, committees, and exact numbers.'
       ],
       prelimsPointers: [
-        `Subject: ${normSubject(w.subject)}.`,
-        `Primary Source: ${w.source}.`,
-        'Verify statutory or constitutional backing inside the Static Linkage drawer.'
+        `High-yield ${normSubject(w.subject)} concept — verify parent law, nodal ministry, and scope.`,
+        'Watch for extreme Prelims phrasing ("only", "all", "mandatory") while revising.'
       ],
-      sourceBreakdown: [
-        { source: w.source, category: w.category || 'Wire', angle: w.summary, url: w.link || '' }
-      ],
+      sourceBreakdown: [],
       mainsAngle: {
         dimensions: [
           `Policy significance and governance impact in ${normSubject(w.subject)}.`,
@@ -1448,7 +1438,7 @@
     document.getElementById('btn-sync-live').addEventListener('click', syncLiveFeeds);
     document.getElementById('btn-wire-refresh').addEventListener('click', syncLiveFeeds);
 
-    ['brief-search', 'filter-source', 'filter-priority', 'filter-status'].forEach((id) => {
+    ['brief-search', 'filter-priority', 'filter-status'].forEach((id) => {
       document.getElementById(id).addEventListener('input', renderBriefsView);
       document.getElementById(id).addEventListener('change', renderBriefsView);
     });
