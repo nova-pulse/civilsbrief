@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CivilsBrief — Daily UPSC Current Affairs, Static Linkages &amp; 30-Q Mock Series</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="masthead-rule"></div>
+    <div class="topbar-inner">
+      <div class="brand" role="button" tabindex="0" id="brand-home" aria-label="CivilsBrief Home">
+        <div class="brand-mark" aria-hidden="true">CB</div>
+        <div class="brand-copy">
+          <div class="brand-title">CivilsBrief</div>
+          <div class="brand-sub">The Daily UPSC Research Desk &amp; Atlas</div>
+        </div>
+      </div>
+
+      <nav class="main-nav" aria-label="Primary Navigation">
+        <button class="nav-tab active" data-view="briefs" aria-current="page">
+          <span class="nav-icon" aria-hidden="true">📰</span>
+          <span>Final Briefs</span>
+          <span class="nav-badge" id="badge-briefs">18</span>
+        </button>
+        <button class="nav-tab" data-view="wire">
+          <span class="nav-icon" aria-hidden="true">📡</span>
+          <span>Discovery Wire</span>
+          <span class="nav-badge" id="badge-wire">12</span>
+        </button>
+        <button class="nav-tab" data-view="mocks">
+          <span class="nav-icon" aria-hidden="true">🎯</span>
+          <span>Daily Mock</span>
+          <span class="nav-badge accent" id="badge-mocks">3×30Q</span>
+        </button>
+        <button class="nav-tab" data-view="vault">
+          <span class="nav-icon" aria-hidden="true">🔖</span>
+          <span>Vault</span>
+          <span class="nav-badge" id="badge-vault">0</span>
+        </button>
+        <button class="nav-tab" data-view="progress">
+          <span class="nav-icon" aria-hidden="true">📊</span>
+          <span>Progress</span>
+        </button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button class="btn btn-primary btn-sm" id="btn-sync-live" title="Fetch latest RSS feeds from The Hindu, PIB, Indian Express & Down To Earth">
+          <span class="sync-dot" id="sync-dot" aria-hidden="true"></span>
+          <span id="sync-label">Sync Live</span>
+        </button>
+        <button class="btn btn-icon" id="btn-theme-toggle" title="Toggle Inkwell Night Mode" aria-label="Toggle dark mode">
+          <span id="theme-icon">🌙</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+    <!-- VIEW 1: FINAL UPSC RESEARCH BRIEFS -->
+    <section id="view-briefs" class="view active" aria-label="Daily Final Current Affairs Briefs">
+      <div class="edition-banner hero-atlas">
+        <div class="edition-left">
+          <div class="edition-kicker">
+            <span class="pill-live offline" id="edition-status-pill">Curated Reference Edition</span>
+            <span class="mono-meta" id="edition-date-label">28 Dec 2026</span>
+            <span class="mono-meta">• The Hindu · PIB · Indian Express · Down To Earth · PRS · Mint</span>
+          </div>
+          <h1 class="edition-heading">Daily Current Affairs, Decoded for UPSC</h1>
+          <p class="edition-desc">Every story synthesized from multiple authentic sources, classified by <strong>Subject</strong> (Polity, Economy, Environment, Art &amp; Culture…), with expandable <strong>Static Concept Explainers</strong> folded cleanly below each article.</p>
+          <div class="hero-quick-links">
+            <button class="btn btn-primary btn-sm" id="btn-jump-mock">Take 30-Q CA Mock →</button>
+            <button class="btn btn-secondary btn-sm" id="btn-jump-wire">Explore Discovery Wire →</button>
+          </div>
+        </div>
+        <div class="edition-right">
+          <div class="goal-card">
+            <div class="goal-row">
+              <span class="goal-label">Today’s Reading Progress</span>
+              <span class="mono-strong" id="study-progress-text">0 / 18 briefs</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="study-progress-bar" style="width: 0%"></div>
+            </div>
+            <div class="mini-stat-row" style="grid-template-columns: repeat(3, 1fr);">
+              <div class="mini-stat"><b id="pipe-mustread">9</b><span>Must-Read</span></div>
+              <div class="mini-stat"><b id="pipe-mockq">90</b><span>CA Mock Qs</span></div>
+              <div class="mini-stat"><b id="streak-mini">1d</b><span>Streak</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Subject Quick-Filter Ribbon -->
+      <div class="subject-ribbon" id="brief-subject-ribbon" role="group" aria-label="Filter briefs by Subject"></div>
+
+      <!-- Compact Search + Secondary Filters -->
+      <div class="filter-bar">
+        <div class="search-wrap">
+          <span class="search-icon" aria-hidden="true">🔍</span>
+          <input type="search" id="brief-search" class="input-field search-input" placeholder="Search topic, Article, Act, scheme, river, treaty, keyword..." aria-label="Search current affairs briefs" />
+        </div>
+        <div class="filter-group">
+          <select id="filter-source" class="select-field" aria-label="Filter by Source">
+            <option value="ALL">All Sources</option>
+            <option value="The Hindu">The Hindu</option>
+            <option value="PIB">PIB</option>
+            <option value="Indian Express">Indian Express</option>
+            <option value="Down To Earth">Down To Earth</option>
+            <option value="PRS India">PRS India</option>
+            <option value="Mint/ET">Mint/ET</option>
+          </select>
+          <select id="filter-priority" class="select-field" aria-label="Filter by Priority">
+            <option value="ALL">All Priorities</option>
+            <option value="Must Read">Must Read</option>
+            <option value="Important">Important</option>
+            <option value="Good to Know">Good to Know</option>
+          </select>
+          <select id="filter-status" class="select-field" aria-label="Filter by Read Status">
+            <option value="ALL">All Status</option>
+            <option value="unread">Unread Only</option>
+            <option value="done">Completed</option>
+            <option value="bookmarked">Bookmarked</option>
+          </select>
+          <button class="btn btn-ghost btn-sm" id="btn-export-digest" title="Export filtered final research briefs as Markdown">Export MD</button>
+          <button class="btn btn-ghost btn-sm" id="btn-print-digest" title="Print or Save PDF Digest">Print / PDF</button>
+        </div>
+      </div>
+
+      <!-- Split Broadsheet Workspace -->
+      <div class="briefs-layout">
+        <div class="briefs-list-col" id="briefs-list" role="list" aria-label="Current Affairs Briefs List"></div>
+        <article class="brief-reader-col" id="brief-reader" aria-label="Selected Research Brief Reader">
+          <div class="reader-empty">
+            <p>Select any current affairs brief to read the full multi-source UPSC research note.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- VIEW 2: DISCOVERY WIRE -->
+    <section id="view-wire" class="view" aria-label="Source Discovery Wire">
+      <div class="section-header">
+        <div>
+          <h1 class="section-title">Multi-Source Discovery Wire</h1>
+          <p class="section-sub">Headlines gathered from The Hindu, PIB, Indian Express, Down To Earth &amp; policy feeds, tagged by <strong>Subject</strong> and auto-scored for exam relevance. Click <strong>+ Synthesize Brief</strong> to promote any story with its Static Concept Explainer.</p>
+        </div>
+        <div class="header-actions">
+          <button class="btn btn-primary" id="btn-wire-refresh">Fetch Live RSS Now</button>
+          <button class="btn btn-secondary" id="btn-open-analyzer">+ Analyze Custom Article</button>
+        </div>
+      </div>
+
+      <div class="source-status-grid" id="source-status-grid"></div>
+
+      <div class="wire-filter-row">
+        <input type="search" id="wire-search" class="input-field" placeholder="Filter wire headlines..." aria-label="Filter wire headlines" />
+        <select id="wire-source-filter" class="select-field" aria-label="Filter wire by source">
+          <option value="ALL">All Sources</option>
+          <option value="The Hindu">The Hindu</option>
+          <option value="PIB">PIB</option>
+          <option value="Indian Express">Indian Express</option>
+          <option value="Down To Earth">Down To Earth</option>
+          <option value="Mint/ET">Mint/ET</option>
+          <option value="PRS India">PRS India</option>
+        </select>
+        <select id="wire-subject-filter" class="select-field" aria-label="Filter wire by Subject">
+          <option value="ALL">All Subjects</option>
+        </select>
+        <button class="btn btn-ghost btn-sm" id="btn-add-top-wire">Auto-Promote Top 3 High-Yield</button>
+      </div>
+
+      <div class="wire-list" id="wire-list"></div>
+    </section>
+
+    <!-- VIEW 3: DAILY MOCK TEST SERIES (30 QUESTIONS CA ONLY) -->
+    <section id="view-mocks" class="view" aria-label="Daily 30-Question Current Affairs Mock Test Series">
+      <!-- Lobby State -->
+      <div id="mock-lobby">
+        <div class="section-header">
+          <div>
+            <h1 class="section-title">Daily Mock Test Series <span class="badge-inline">30 Qs • CA Only</span></h1>
+            <p class="section-sub">Strictly Current Affairs Prelims mock tests styled on actual UPSC patterns (Statement-I/II, How Many Correct, Match-the-Pairs, Conceptual MCQs) with +2 / −0.66 negative marking and 36-minute timer.</p>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-primary" id="btn-generate-mixed-mock">Generate Fresh 30-Q CA Mock</button>
+          </div>
+        </div>
+
+        <div class="mock-mode-bar">
+          <label class="toggle-chip">
+            <input type="checkbox" id="toggle-negative-marking" checked />
+            <span>UPSC Negative Marking (+2 / −0.66)</span>
+          </label>
+          <label class="toggle-chip">
+            <input type="checkbox" id="toggle-timed-mode" checked />
+            <span>36-Minute Countdown Timer</span>
+          </label>
+          <span class="mono-meta">Shortcuts: <code>A-D</code> Answer · <code>N</code> Next · <code>P</code> Prev · <code>M</code> Review · <code>C</code> Clear</span>
+        </div>
+
+        <div class="mock-cards-grid" id="mock-cards-grid"></div>
+
+        <div class="attempt-history-card" id="attempt-history-wrap">
+          <h2 class="subhead">Recent Mock Attempts</h2>
+          <div id="attempt-history-list"></div>
+        </div>
+      </div>
+
+      <!-- Active Exam State -->
+      <div id="mock-runner" class="hidden">
+        <div class="exam-topbar">
+          <div class="exam-meta">
+            <div class="exam-title" id="exam-title">Daily CA Mock Test</div>
+            <div class="exam-sub" id="exam-sub">30 Questions • Current Affairs Only</div>
+          </div>
+          <div class="exam-controls">
+            <div class="timer-pill" id="exam-timer" aria-live="off">36:00</div>
+            <button class="btn btn-ghost btn-sm" id="btn-exam-pause">Pause</button>
+            <button class="btn btn-danger btn-sm" id="btn-exam-submit">Submit Test</button>
+            <button class="btn btn-ghost btn-sm" id="btn-exam-exit">Exit</button>
+          </div>
+        </div>
+
+        <div class="exam-workspace">
+          <div class="question-pane">
+            <div class="q-header">
+              <div class="q-badges">
+                <span class="q-num" id="q-num">Q 1 / 30</span>
+                <span class="tag tag-subject" id="q-subject">Polity</span>
+                <span class="tag tag-pattern" id="q-pattern">How Many Correct</span>
+                <span class="tag tag-source" id="q-source">The Hindu</span>
+                <span class="tag" id="q-diff">Moderate</span>
+              </div>
+              <span class="mono-meta">Click ✕ to strike-out options</span>
+            </div>
+
+            <div class="q-stem" id="q-stem"></div>
+            <div class="q-options" id="q-options"></div>
+
+            <div class="q-footer">
+              <div class="q-footer-left">
+                <button class="btn btn-secondary btn-sm" id="btn-q-mark">Mark for Review (M)</button>
+                <button class="btn btn-ghost btn-sm" id="btn-q-clear">Clear Response (C)</button>
+              </div>
+              <div class="q-footer-right">
+                <button class="btn btn-secondary btn-sm" id="btn-q-prev">← Previous (P)</button>
+                <button class="btn btn-primary btn-sm" id="btn-q-next">Save &amp; Next (N) →</button>
+              </div>
+            </div>
+          </div>
+
+          <aside class="palette-pane" aria-label="Question Palette">
+            <h3 class="palette-title">Question Palette</h3>
+            <div class="palette-legend">
+              <span><i class="dot answered"></i> Answered (<b id="cnt-answered">0</b>)</span>
+              <span><i class="dot review"></i> Review (<b id="cnt-review">0</b>)</span>
+              <span><i class="dot unanswered"></i> Skipped (<b id="cnt-skipped">0</b>)</span>
+              <span><i class="dot unvisited"></i> Unvisited (<b id="cnt-unvisited">30</b>)</span>
+            </div>
+            <div class="palette-grid" id="palette-grid"></div>
+            <button class="btn btn-danger btn-block" id="btn-palette-submit">Finish &amp; Evaluate</button>
+          </aside>
+        </div>
+      </div>
+
+      <!-- Result / Review State -->
+      <div id="mock-result" class="hidden">
+        <div class="result-header">
+          <div>
+            <span class="pill-live ok">Evaluation Complete</span>
+            <h1 class="section-title" id="res-title">Mock Test Report</h1>
+            <p class="section-sub" id="res-subtitle"></p>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-secondary" id="btn-reattempt-wrong">Re-attempt Wrong &amp; Skipped</button>
+            <button class="btn btn-primary" id="btn-back-lobby">Back to Series</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid" id="res-kpis"></div>
+
+        <div class="analytics-split">
+          <div class="card">
+            <h3 class="card-title">Subject-wise Accuracy</h3>
+            <div id="res-subject-bars"></div>
+          </div>
+          <div class="card">
+            <h3 class="card-title">Pattern / Topic Performance</h3>
+            <div id="res-pattern-bars"></div>
+          </div>
+        </div>
+
+        <div class="review-filter-bar">
+          <h2 class="subhead">Detailed Solutions &amp; Source Explanations</h2>
+          <div class="pill-tabs" id="review-filter-tabs">
+            <button class="pill-tab active" data-rfilter="all">All</button>
+            <button class="pill-tab" data-rfilter="wrong">Wrong</button>
+            <button class="pill-tab" data-rfilter="skipped">Skipped</button>
+            <button class="pill-tab" data-rfilter="correct">Correct</button>
+          </div>
+        </div>
+        <div class="review-list" id="res-review-list"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: REVISION VAULT -->
+    <section id="view-vault" class="view" aria-label="Revision Vault">
+      <div class="section-header">
+        <div>
+          <h1 class="section-title">Revision Vault</h1>
+          <p class="section-sub">Your bookmarked research briefs, personal notes, and missed current affairs questions collected for crisp pre-exam revision.</p>
+        </div>
+        <div class="header-actions">
+          <button class="btn btn-secondary" id="btn-export-all-vault">Export Vault (Markdown)</button>
+          <button class="btn btn-primary" id="btn-practice-weak-mcqs">Practice Weak MCQs</button>
+        </div>
+      </div>
+
+      <div class="vault-tabs">
+        <button class="pill-tab active" data-vtab="bookmarks">Bookmarked Briefs (<span id="v-cnt-bm">0</span>)</button>
+        <button class="pill-tab" data-vtab="weak">Missed CA MCQs (<span id="v-cnt-weak">0</span>)</button>
+        <button class="pill-tab" data-vtab="notes">My Study Notes (<span id="v-cnt-notes">0</span>)</button>
+      </div>
+
+      <div id="vault-content"></div>
+    </section>
+
+    <!-- VIEW 5: PROGRESS & SETTINGS -->
+    <section id="view-progress" class="view" aria-label="Study Analytics and Settings">
+      <div class="section-header">
+        <div>
+          <h1 class="section-title">Study Analytics &amp; Source Settings</h1>
+          <p class="section-sub">Track Subject-wise coverage, mock test score progression, and custom RSS feeds.</p>
+        </div>
+      </div>
+
+      <div class="kpi-grid" id="overall-kpis"></div>
+
+      <div class="analytics-split">
+        <div class="card">
+          <h3 class="card-title">Mock Score Trend</h3>
+          <div id="score-trend-chart" class="chart-box"></div>
+        </div>
+        <div class="card">
+          <h3 class="card-title">Subject-wise Briefs Completed</h3>
+          <div id="subject-coverage-bars"></div>
+        </div>
+      </div>
+
+      <div class="analytics-split">
+        <div class="card">
+          <h3 class="card-title">Custom RSS Feed Manager</h3>
+          <p class="muted-text">Add extra UPSC-relevant RSS feeds (e.g., PRS, LiveMint, RBI press releases) to include when syncing live.</p>
+          <form id="custom-feed-form" class="inline-form">
+            <input type="text" id="cf-name" class="input-field" placeholder="Source Name (e.g. RBI)" required />
+            <input type="url" id="cf-url" class="input-field" placeholder="https://example.com/rss.xml" required />
+            <button type="submit" class="btn btn-primary btn-sm">Add Feed</button>
+          </form>
+          <ul class="feed-settings-list" id="custom-feed-list"></ul>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">Daily Goal &amp; Data Controls</h3>
+          <div class="setting-row">
+            <label for="setting-daily-goal">Daily Briefs Target</label>
+            <input type="number" id="setting-daily-goal" class="input-field num-input" min="3" max="30" value="10" />
+          </div>
+          <div class="setting-row">
+            <label>Backup Study Progress</label>
+            <button class="btn btn-secondary btn-sm" id="btn-export-json">Export JSON Backup</button>
+          </div>
+          <div class="setting-row">
+            <label>Reset Local Progress</label>
+            <button class="btn btn-danger btn-sm" id="btn-reset-data">Reset All Data</button>
+          </div>
+          <p class="muted-text" style="margin-top: 10px;">
+            Runs zero-dependency with Node.js built-ins. Curated briefs work instantly offline; click <strong>Sync Live</strong> for real RSS headlines.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL: Custom Article Analyzer -->
+  <div id="analyzer-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="analyzer-title">
+    <div class="modal-backdrop" id="analyzer-backdrop"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="analyzer-title">Synthesize Custom Article into UPSC Brief</h2>
+        <button class="btn btn-icon btn-sm" id="analyzer-close" aria-label="Close modal">✕</button>
+      </div>
+      <form id="analyzer-form" class="modal-body">
+        <div class="form-group">
+          <label for="az-title">Headline</label>
+          <input type="text" id="az-title" class="input-field" placeholder="e.g. Supreme Court clarifies Article 200 timeline for Governors" required />
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="az-source">Source</label>
+            <select id="az-source" class="select-field">
+              <option value="The Hindu">The Hindu</option>
+              <option value="PIB">PIB</option>
+              <option value="Indian Express">Indian Express</option>
+              <option value="Down To Earth">Down To Earth</option>
+              <option value="PRS India">PRS India</option>
+              <option value="Mint/ET">Mint/ET</option>
+              <option value="Custom Source">Other Source</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="az-url">Original URL (optional)</label>
+            <input type="url" id="az-url" class="input-field" placeholder="https://..." />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="az-content">Article Summary / Key Paragraphs</label>
+          <textarea id="az-content" class="textarea-field" rows="6" placeholder="Paste editorial summary, PIB release highlights, or key paragraphs..." required></textarea>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" id="analyzer-cancel">Cancel</button>
+          <button type="submit" class="btn btn-primary">Classify &amp; Build Final Brief</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Data Scripts -->
+  <script src="data/static-explainers.js"></script>
+  <script src="data/articles.js"></script>
+  <script src="data/mock-day1.js"></script>
+  <script src="data/mock-day2.js"></script>
+  <script src="data/mock-day3.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
